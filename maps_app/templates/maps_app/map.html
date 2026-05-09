@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Map - Google Maps Clone{% endblock %}
+
+{% block content %}
+<div id="app-container">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2>Maps Clone</h2>
+            <div class="auth-links">
+                {% if user.is_authenticated %}
+                <span>Welcome, {{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}">Log In</a>
+                <a href="{% url 'register' %}">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search Google Maps Clone">
+            <button id="search-btn"><i class="fas fa-search"></i></button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions"
+            style="display: flex; gap: 10px; padding: 0 20px; overflow-x: auto; margin-bottom: 10px;">
+            <button class="quick-btn" data-category="restaurant"><i class="fas fa-utensils"></i> Restaurants</button>
+            <button class="quick-btn" data-category="hotel"><i class="fas fa-bed"></i> Hotels</button>
+            <button class="quick-btn" data-category="hospital"><i class="fas fa-hospital"></i> Hospitals</button>
+            <button class="quick-btn" data-category="fuel"><i class="fas fa-gas-pump"></i> Gas</button>
+        </div>
+            <div class="sos-panel">
+                <h3>Emergency SOS</h3>
+
+                <div class="contact-input-group">
+                    <input
+                        type="text"
+                        id="emergencyNumber"
+                        placeholder="Emergency Number"
+                    >
+
+                    <button class="save-contact-btn" onclick="saveContact()">
+                        Save Contact
+                    </button>
+                </div>
+
+                <button class="sos-floating-btn" onclick="sendSOS()">
+                    🚨
+                </button>
+
+                <p class="sos-text">Tap in emergency</p>
+            </div>
+
+        <div id="search-results" class="results-list"></div>
+
+        <!-- Directions Settings Panel -->
+        <div class="directions-container">
+            <h3><i class="fas fa-directions"></i> Get Directions</h3>
+            <div class="input-group" style="position: relative;">
+                <input type="text" id="start-input" placeholder="Choose starting point..." autocomplete="off">
+                <button type="button" id="use-current-location" title="Current Location"><i
+                        class="fas fa-location-arrow"></i></button>
+                <div id="start-suggestions" class="suggestions-dropdown results-list"></div>
+            </div>
+            <div class="input-group" style="position: relative;">
+                <input type="text" id="end-input" placeholder="Choose destination..." autocomplete="off">
+                <div id="end-suggestions" class="suggestions-dropdown results-list"></div>
+            </div>
+            <button id="get-directions-btn" class="primary-btn">
+                Get Directions
+            </button>       
+
+            <button id="start-navigation-btn" class="primary-btn">
+                Start Navigation
+            </button>
+
+            <button id="stop-navigation-btn"
+                    class="secondary-btn"
+                    style="display:none;">
+                Stop Navigation
+            </button>
+
+            <button id="clear-directions-btn"
+                    class="secondary-btn"
+                    style="display:none;">
+                Clear Route
+            </button>
+            <div id="route-info" class="route-info"
+                style="display:none; margin-top: 15px; padding: 10px; background: #e8f0fe; border-radius: 8px;">
+                <p style="margin: 0; font-weight: bold; color: #1a73e8;">Route Information</p>
+                <div style="font-size: 0.9em; margin-top: 5px;">
+                    <strong>ETA:</strong> <span id="route-eta"></span><br>
+                    <strong>Distance:</strong> <span id="route-distance"></span><br>
+                    <strong>Traffic:</strong> <span id="route-traffic"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Locations Panel -->
+        <div class="saved-places">
+            <div class="saved-header">
+                <h3><i class="fas fa-bookmark"></i> Saved Places</h3>
+            </div>
+            {% if user.is_authenticated %}
+            <ul id="saved-locations-list" class="locations-list">
+                <!-- Dynamically populated via JS -->
+            </ul>
+            {% else %}
+            <p class="login-prompt"><a href="{% url 'login' %}">Log in</a> to view saved places.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Map Area -->
+    <div id="map-area">
+        <div id="map"></div>
+        <button id="locate-me-btn" class="floating-btn" title="Show My Location">
+            <i class="fas fa-crosshairs"></i>
+        </button>
+    </div>
+
+    <!-- Modal for saving location -->
+    <div id="save-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Save Location</h2>
+            <form id="save-location-form">
+                <input type="hidden" id="save-lat">
+                <input type="hidden" id="save-lng">
+                <div class="form-group">
+                    <label for="save-name">Name</label>
+                    <input type="text" id="save-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="save-desc">Description</label>
+                    <textarea id="save-desc"></textarea>
+                </div>
+                <button type="submit" class="primary-btn">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script async defer
+    src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places,geometry&callback=initMap"></script>
+<script src="{% static 'js/map.js' %}"></script>
+{% endblock %}
