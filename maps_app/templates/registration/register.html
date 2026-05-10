@@ -1,17 +1,358 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Sign Up - Maps Clone{% endblock %}
+{% block title %}Sign Up — Smart Navigation{% endblock %}
 
 {% block content %}
-<div class="auth-container">
-    <div class="auth-card">
-        <h2>Create an Account</h2>
-        <form method="post" action="{% url 'register' %}">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="primary-btn full-width">Sign Up</button>
-        </form>
-        <p class="auth-footer">Already have an account? <a href="{% url 'login' %}">Log In</a></p>
+<div class="auth-page">
+
+  <!-- Animated background blobs -->
+  <div class="auth-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="auth-card">
+
+    <!-- Brand -->
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <i class="fas fa-map-marked-alt"></i>
+      </div>
+      <h1>Smart Navigation</h1>
     </div>
+
+    <!-- Heading -->
+    <h2 class="auth-title">Create an account</h2>
+    <p class="auth-subtitle">Save places, get directions, and more.</p>
+
+    <!-- Non-field errors -->
+    {% if form.non_field_errors %}
+      <div class="auth-error-banner">
+        <i class="fas fa-exclamation-circle"></i>
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'register' %}" class="auth-form" novalidate>
+      {% csrf_token %}
+
+      <!-- Username -->
+      <div class="form-group {% if form.username.errors %}has-error{% endif %}">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        <div class="input-with-icon">
+          <span class="input-icon-left"><i class="fas fa-user"></i></span>
+          <input
+            type="text"
+            id="{{ form.username.id_for_label }}"
+            name="{{ form.username.html_name }}"
+            value="{{ form.username.value|default:'' }}"
+            placeholder="Choose a username"
+            autocomplete="username"
+            autofocus
+          >
+        </div>
+        {% if form.username.errors %}
+          <span class="field-error"><i class="fas fa-circle-exclamation"></i> {{ form.username.errors|join:", " }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Email (optional — include only if your RegisterForm has it) -->
+      {% if form.email %}
+      <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+        <label for="{{ form.email.id_for_label }}">Email <span class="optional-tag">optional</span></label>
+        <div class="input-with-icon">
+          <span class="input-icon-left"><i class="fas fa-envelope"></i></span>
+          <input
+            type="email"
+            id="{{ form.email.id_for_label }}"
+            name="{{ form.email.html_name }}"
+            value="{{ form.email.value|default:'' }}"
+            placeholder="you@example.com"
+            autocomplete="email"
+          >
+        </div>
+        {% if form.email.errors %}
+          <span class="field-error"><i class="fas fa-circle-exclamation"></i> {{ form.email.errors|join:", " }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Password 1 -->
+      <div class="form-group {% if form.password1.errors %}has-error{% endif %}">
+        <label for="{{ form.password1.id_for_label }}">Password</label>
+        <div class="input-with-icon">
+          <span class="input-icon-left"><i class="fas fa-lock"></i></span>
+          <input
+            type="password"
+            id="{{ form.password1.id_for_label }}"
+            name="{{ form.password1.html_name }}"
+            placeholder="Create a password"
+            autocomplete="new-password"
+          >
+          <button type="button" class="input-vis-toggle" aria-label="Toggle password visibility" onclick="togglePassword(this)">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+        {% if form.password1.errors %}
+          <span class="field-error"><i class="fas fa-circle-exclamation"></i> {{ form.password1.errors|join:", " }}</span>
+        {% endif %}
+        <!-- Strength bar -->
+        <div class="strength-bar-wrap" id="strength-wrap" style="display:none;">
+          <div class="strength-bar">
+            <div class="strength-fill" id="strength-fill"></div>
+          </div>
+          <span class="strength-label" id="strength-label"></span>
+        </div>
+      </div>
+
+      <!-- Password 2 -->
+      <div class="form-group {% if form.password2.errors %}has-error{% endif %}">
+        <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+        <div class="input-with-icon">
+          <span class="input-icon-left"><i class="fas fa-lock"></i></span>
+          <input
+            type="password"
+            id="{{ form.password2.id_for_label }}"
+            name="{{ form.password2.html_name }}"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+          >
+          <button type="button" class="input-vis-toggle" aria-label="Toggle password visibility" onclick="togglePassword(this)">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+        {% if form.password2.errors %}
+          <span class="field-error"><i class="fas fa-circle-exclamation"></i> {{ form.password2.errors|join:", " }}</span>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="auth-btn">
+        <i class="fas fa-user-plus" style="margin-right:7px;"></i>Create Account
+      </button>
+
+    </form>
+
+    <div class="auth-divider">or</div>
+
+    <p class="auth-switch">
+      Already have an account?
+      <a href="{% url 'login' %}">Sign in</a>
+    </p>
+
+  </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function togglePassword(btn) {
+    const input = btn.closest('.input-with-icon').querySelector('input');
+    const icon  = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+
+  // Password strength meter
+  const pw1 = document.getElementById('{{ form.password1.id_for_label }}');
+  const wrap = document.getElementById('strength-wrap');
+  const fill = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+
+  if (pw1) {
+    pw1.addEventListener('input', () => {
+      const val = pw1.value;
+      if (!val) { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'flex';
+
+      let score = 0;
+      if (val.length >= 8)                    score++;
+      if (/[A-Z]/.test(val))                  score++;
+      if (/[0-9]/.test(val))                  score++;
+      if (/[^A-Za-z0-9]/.test(val))           score++;
+
+      const levels = [
+        { pct: '25%',  color: 'var(--danger)',  text: 'Weak' },
+        { pct: '50%',  color: 'var(--amber)',   text: 'Fair' },
+        { pct: '75%',  color: '#3B82F6',        text: 'Good' },
+        { pct: '100%', color: 'var(--accent)',  text: 'Strong' },
+      ];
+      const lv = levels[score - 1] || levels[0];
+      fill.style.width     = lv.pct;
+      fill.style.background = lv.color;
+      label.textContent    = lv.text;
+      label.style.color    = lv.color;
+    });
+  }
+</script>
+
+<style>
+  /* ── Auth page background ── */
+  .auth-page { position: relative; overflow: hidden; }
+
+  .auth-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.28;
+    animation: blobFloat 12s ease-in-out infinite;
+  }
+  .blob-1 {
+    width: 400px; height: 400px;
+    background: var(--accent);
+    top: -100px; right: -80px;
+    animation-delay: 0s;
+  }
+  .blob-2 {
+    width: 300px; height: 300px;
+    background: var(--accent-hover);
+    bottom: -60px; left: -60px;
+    animation-delay: 5s;
+  }
+  .blob-3 {
+    width: 200px; height: 200px;
+    background: var(--amber);
+    top: 40%; left: 60%;
+    animation-delay: 9s;
+    opacity: 0.13;
+  }
+
+  @keyframes blobFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%       { transform: translate(-18px, 16px) scale(1.04); }
+    66%       { transform: translate(14px, -12px) scale(0.97); }
+  }
+
+  /* Card entrance */
+  .auth-card {
+    position: relative;
+    z-index: 1;
+    animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes cardEntrance {
+    from { opacity: 0; transform: translateY(28px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Stagger */
+  .auth-brand        { animation: fadeUp 0.4s ease 0.08s both; }
+  .auth-title        { animation: fadeUp 0.4s ease 0.13s both; }
+  .auth-subtitle     { animation: fadeUp 0.4s ease 0.17s both; }
+  .auth-error-banner { animation: fadeUp 0.3s ease 0.19s both; }
+  .auth-form .form-group:nth-child(1) { animation: fadeUp 0.4s ease 0.21s both; }
+  .auth-form .form-group:nth-child(2) { animation: fadeUp 0.4s ease 0.26s both; }
+  .auth-form .form-group:nth-child(3) { animation: fadeUp 0.4s ease 0.30s both; }
+  .auth-form .form-group:nth-child(4) { animation: fadeUp 0.4s ease 0.34s both; }
+  .auth-btn          { animation: fadeUp 0.4s ease 0.38s both; }
+  .auth-divider      { animation: fadeUp 0.4s ease 0.42s both; }
+  .auth-switch       { animation: fadeUp 0.4s ease 0.46s both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Left icon */
+  .input-with-icon { position: relative; }
+  .input-icon-left {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 13px;
+    pointer-events: none;
+    transition: color var(--ease);
+  }
+  .input-with-icon input { padding-left: 36px !important; }
+  .input-with-icon:focus-within .input-icon-left { color: var(--accent); }
+
+  /* Error state */
+  .has-error input,
+  .has-error textarea {
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px var(--danger-ring) !important;
+  }
+
+  .field-error {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--danger);
+    margin-top: 5px;
+    font-weight: 500;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .auth-error-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px;
+    background: var(--danger-muted);
+    border: 1.5px solid var(--danger-ring);
+    border-radius: var(--r-m);
+    color: var(--danger);
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  /* Optional tag */
+  .optional-tag {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: var(--surface-3);
+    border-radius: 4px;
+    padding: 2px 5px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Password strength */
+  .strength-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+  }
+  .strength-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .strength-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 4px;
+    transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+  }
+  .strength-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    min-width: 40px;
+    text-align: right;
+    transition: color 0.2s ease;
+  }
+</style>
 {% endblock %}
